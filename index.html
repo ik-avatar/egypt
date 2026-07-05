@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مُحقق الأوت فيت - IK</title>
+    <!-- استدعاء خط Cairo وأيقونات FontAwesome للشياكة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- استدعاء مكتبة html2canvas لتحويل الكارت لصورة قابلة للشير -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-yellow: #facc15; /* خلفية صفراء تريند */
+            --bg-dark: #0a0a0a;
+            --card-bg: #141414;
+            --accent-color: #d946ef; /* فوشيا فاقع */
+            --brand-red: #ef4444; /* اللون الأحمر الفخم لكلمة IK */
+            --text-main: #ffffff;
+            --text-muted: #a3a3a3;
+            --border: #262626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-yellow);
+            color: var(--text-main);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden; /* يمنع أي سكرول جانبي على الموبايل */
+        }
+
+        /* الكلمات الجانبية باللون الأحمر في الخلفية */
+        body::before, body::after {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 8vw; /* حجم متناسق مع الشاشة */
+            font-weight: 900;
+            color: var(--brand-red);
+            opacity: 0.85;
+            letter-spacing: 2px;
+            z-index: 0;
+            pointer-events: none;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body::before {
+            content: 'IK';
+            right: 4%;
+        }
+
+        body::after {
+            content: 'IK';
+            left: 4%;
+        }
+
+        .container {
+            max-width: 480px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px 20px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            z-index: 1; /* فوق نصوص الخلفية */
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            width: 100px;
+            height: 100px;
+            background: var(--accent-color);
+            filter: blur(80px);
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0 0 8px 0;
+            font-weight: 900;
+            line-height: 1.3;
+        }
+
+        .brand {
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(217, 70, 239, 0.3);
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin: 0 0 25px 0;
+            line-height: 1.6;
+            padding: 0 10px;
+        }
+
+        .upload-area {
+            border: 2px dashed #404040;
+            padding: 35px 15px;
+            border-radius: 16px;
+            cursor: pointer;
+            background: #1c1c1c;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            -webkit-tap-highlight-color: transparent; /* يمنع الوميض الأزرق عند الضغط على الموبايل */
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent-color);
+            background: #221626;
+        }
+
+        .upload-area i {
+            font-size: 36px;
+            color: var(--text-muted);
+            transition: 0.3s;
+        }
+
+        .upload-area span {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        #fileInput { display: none; }
+
+        #preview {
+            max-width: 100%;
+            max-height: 240px;
+            border-radius: 12px;
+            display: none;
+            object-fit: cover;
+            border: 2px solid var(--border);
+        }
+
+        .btn {
+            background: var(--text-main);
+            color: var(--bg-dark);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active {
+            transform: scale(0.98); /* تأثير ضغط لطيف على الموبايل */
+        }
+
+        .btn:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .result-card-wrapper {
+            margin-top: 25px;
+            display: none;
+        }
+
+        .share-card {
+            background: #141414;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .share-card-img {
+            max-width: 130px;
+            max-height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 15px auto;
+            border: 3px solid var(--accent-color);
+            box-shadow: 0 0 15px rgba(217, 70, 239, 0.3);
+            display: block;
+        }
+
+        .result-title {
+            color: var(--accent-color);
+            font-weight: 900;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        #resultText {
+            margin: 0 0 20px 0;
+            line-height: 1.6;
+            font-size: 14px;
+            font-weight: 700;
+            color: #e5e5e5;
+            text-align: right;
+        }
+
+        .card-footer-brand {
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--accent-color);
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .card-insta-link {
+            color: var(--text-muted);
+            font-size: 13px;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .btn-share {
+            background: #25d366; 
+            color: white;
+            margin-top: 15px;
+        }
+
+        .btn-instagram {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            color: white;
+            margin-top: 12px;
+        }
+
+        /* شاشات الموبايل (Responsive Media Queries) لتجربة مستخدم خرافية */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            /* نخفي نصوص الخلفية الجانبية على الشاشات الصغيرة لمنع الزحمة البصرية وتداخل العناصر */
+            body::before, body::after {
+                display: none;
+            }
+            .container {
+                padding: 25px 15px;
+                border-radius: 20px;
+            }
+            h1 {
+                font-size: 22px;
+            }
+            p.subtitle {
+                font-size: 13px;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>مُحقق الأوت فيت من <span class="brand">IK</span></h1>
+    <p class="subtitle">ارفع صورتك بالطقم بالكامل.. وخلينا نقولك الحقيقة المرة اللي صحابك مخبينها عليك! 💀</p>
+
+    <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <i class="fa-solid fa-cloud-arrow-up" id="uploadIcon"></i>
+        <span id="uploadText">اضغط هنا لرفع صورتك بالأوت فيت كامل 📸</span>
+        <img id="preview" src="#" alt="معاينة الطقم">
+    </div>
+    <input type="file" id="fileInput" accept="image/*" onchange="previewImage(event)">
+
+    <button class="btn" onclick="analyzeOutfit()">
+        <i class="fa-solid fa-burst"></i>
+        شغّل المحقق واقصف الجبهة
+    </button>
+
+    <div class="result-card-wrapper" id="resultCardWrapper">
+        <div class="share-card" id="captureCard">
+            <img id="shareImg" class="share-card-img" src="#" alt="صورة العميل">
+            <div class="result-title">
+                <i class="fa-solid fa-mask"></i> تقرير محقق الـ Outfit الساخر
+            </div>
+            <p id="resultText"></p>
+            <div class="card-footer-brand">
+                <span>IK AVATAR 👑</span>
+                <span class="card-insta-link"><i class="fa-brands fa-instagram"></i> @ikegypt</span>
+            </div>
+        </div>
+
+        <button class="btn btn-share" onclick="downloadCard()">
+            <i class="fa-solid fa-share-nodes"></i>
+            تحميل كرت القصف للشير في الاستوري 📸
+        </button>
+
+        <a href="https://www.instagram.com/ikegypt/?fbclid=IwY2xjawS3eaxleHRuA2FlbQIxMABicmlkETFFVXRIUWw1ZTJMUXNEbnF5c3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHvnml0-HGaIcCG7mjD8nguWGPhFcuE4qwzxJNQkAfmEn40L6kpJfIt6EGIA-_aem_bSgU_M4ZyQdKHD_zGt-ZiA# " 
+           target="_blank" class="btn btn-instagram">
+            <i class="fa-brands fa-instagram"></i>
+            حملها وخش ياجبان ارفعها ستورى واعملنا منشن 🔥
+        </a>
+    </div>
+</div>
+
+<script>
+    const outfitRoasts = [
+        "إيه الأوت فيت ده يا فنان؟ إنت لابس في الضلمة؟ الطقم ده محتاج محضر عدم تعرض فوراً.. إلحق كاريزمتك واطلع جري على IK لم الليلة دي!",
+        "الأوت فيت ده بيعمل تلوث بصري في الشارع يا غالي. إنت مجمع كل مدارس العك في طقم واحد، انزل من الكارثة دي وادخل موقع IK هات طقم يريح العين.",
+        "الطقم ده ناقصه سجادة حمراء وفرقة حسب الله وتطلع مسرحية كوميدية. فكك من الشو ده وادخل موقع IK هات أوت فيت كاريزماتيك بجد.",
+        "الأوت فيت ده عاصر الحرب العالمية الأولى؟ ده ميبقاش طقم خروج، ده طقم 'أنا نازل أجيب عيش وراجع'.. ادخل IK وشوف الكولكشن الجديد.",
+        "التنسيق ده لو اتعرض على محكمة الجنايات هتاخد فيه مؤبد. الطقم ملوش علاقة ببعضه خالص! روح على IK واطلب طقم متفاهم يلم شياكتك.",
+        "الأوت فيت تحسه باهت وفقد الشغف في الحياة. اعتقه لوجه الله وادخل على موقع IK جدد شبابك بطقم سوبر بلاك أو حتة دينيم رايقة.",
+        "أنا جالي شد عضلي في عيني من الأوت فيت ده. الطقم ده محتاج إبادة رقمية فورية. ادخل موقع IK ونظف نظرك بالهدوم المحترمة اللي عندهم.",
+        "إنت لابس أوفر سايز بس مبهدل، طالع كأنك غرقان جوه الأوت فيت! الـ Over-size له أصول وقواعد يا فنان، روح اتعلمها من موقع IK.",
+        "الطقم ده ضيق لدرجة إن تفاصيل حياتك كلها باينة فيه ومأثر على الدورة الدموية! ارحم نفسك واطلع جري على IK هات مقاسك صح.",
+        "الستايل ده اسمه ستايل 'أنا قمت من النوم لقيت ده قدامي فلبسته'. الكسل مش شياكة يا نجم، ادخل IK واطلب أوت فيت يرجعلك الهيبة.",
+        "الأوت فيت ده فيه تفاصيل وزحمة أكتر من وسط البلد يوم الوقفة! البساطة فخامة يا غالي، اتعلمها من كولكشن IK الرايق.",
+        "إنت لابس طقم من كل فيلم أغنية، مفيش أي ترابط هندسي في الموضوع. فضها سيرة وادخل على براند IK هات أوت فيت كامل متناسق.",
+        "الأوت فيت ده ناقصه إيقاع ويبقى مهرجان شعبى هابط في الشارع. الشياكة ليها ناسها يا نجم، روح لـ IK وهم هيظبطوا التنسيق.",
+        "الهدوم دي شكلها مكرمشة وباهتة كأنها طالعة من خناقة. الكوي مش عيب، بس الأسهل تدخل IK تجيب أوت فيت خاماته بتنطق شياكة وفخامة.",
+        "الأوت فيت ده ملوش ملامح، لا هو كاجوال ولا هو كلاسيك، تحسه طقم رمادي في مشاعره. اطلب كولكشن IK المطرقع وادي لنفسك شخصية.",
+        "إنت لابس ترينج خروج كأنه بيجامة بيت؟ الشارع له احترامه يا كابتن! اقلع البيجامة دي وادخل حالا على موقع IK هات لبس خروج بجد.",
+        "الطقم ده ينفع لواحد رايح يقعد على القهوة يلعب دومينو، مش لواحد كاريزما خارج خروجة مهمة وسهرة. ارفع مستواك وادخل IK قفل اللعبة.",
+        "الخلاصة.. الأوت فيت ده محتاج إعادة تدوير عشان ينفع قماش لتنظيف العربيات. ارمي الكارثة دي، واطلع جري على موقع IK واشتري وأنت مغمض!",
+        "الألوان مع المقاسات في الطقم ده عاملين قفلة كهربائية في نفوخي. بلاش انتحار تسويقي، وادخل براند IK هات أوت فيت يظبط المقاس والكاريزما.",
+        "الأوت فيت ده موضة سنة 1995 أيام ما كان الكاسيت بشريط. إحنا في 2026 يا فنان! فوق من الغيبوبة وادخل على IK واكب العصر.",
+        "الطقم سادة وممل ومفهوش أي روح.. كأنك طالع في صورة بطاقة رقم قومي. ناقصك لمسة فخامة، متفكرش كتير وادخل على IK واطلب الكولكشن الجديد.",
+        "لابس كوتشي متبهدل مع أوت فيت فاكر نفسك بيه شيك؟ اللقطة كدا باظت خالص. ارمي العك ده واطلع على IK هات قطع نضيفة تزهزه الوش.",
+        "الأوت فيت ده مبالغ في قطعه وتطريزه، إحنا مش في فرح العمدة يا فنان! الشياكة هدوء وفخامة سادة وراقية.",
+        "الجاكيت مع البنطلون في الطقم ده محسسني إنك مستلف نص اللبس من صاحبك. بلاش ترقيع، وادخل موقع IK هات أوت فيت كامل على مقاسك بجد.",
+        "الأوت فيت ده لو حد شافك بيه هيسألك 'إنت رايح تحارب ولا إيه؟'. فكك من الأوفر تشغيل ده وادخل IK هات حتة ناعمة وشيك تظبط الأداء.",
+        "الطقم ده تفوح منه رائحة الرطوبة والملل البصري. غير طاقتك وغير لبسك تماماً وادخل حالاً على IK شوف القطع المطرقعة اللي هترفع كاريزمتك.",
+        "القميص مقفول لآخر زرار مع بنطلون غريب كأنك مدرس حساب سنة 1980. فك الزرار وفك نفسك وادخل IK عيش الشياكة العصرية.",
+        "الأوت فيت ده واسع عليك لدرجة إن ممكن عيلة صغيرة تعيش جواه وتدفعلك إيجار! سيب السكن ده واطلع على IK اطلب مقاس مظبوط مالي مركزه.",
+        "لابس ألوان فاقعة ملهامش علاقة ببعض، ناقصك تطلع نار من بقك وتبقى سيرك متحرك في المنطقة. روح لـ IK يلموا شتات الأوت فيت ده.",
+        "تداخل الألوان والخامات في الطقم ده محتاج تدخل جراحي سريع. فكك من العك ده واطلع على موقع IK اطلب أوت فيت يرجعلك هيبتك وسط الناس.",
+        "القميص ده مع البنطلون ده? دول مش لايقين على بعض لدرجة إنهم لو اتجوزوا هيطلقوا في نفس الدقيقة! روح لـ IK واطلب تنسيق محترم.",
+        "إنت لابس طقم عامل زي اللي مجمع بواقي محلات البلد كلها في جسمك. التشتت ده مش شياكة, ادخل IK وهات طقم كامل يقفل اللعبة الكاريزماتية.",
+        "القميص هينطق من الضيق ويقولك ارحمني يا فنان! بلاش كبس الأزرار ده عشان خطر على المجتمع. ارحم نفسك وروح لـ IK هات أوت فيت مريح.",
+        "البنطلون ضيق والتيشرت واسع جداً، طالع كأنك مثلث مقلوب ماشي في الشارع. اعدل الأبعاد الهندسية دي وروح لـ IK يظبطولك الأوت فيت.",
+        "البنطلون ده لو قعدت بيه في خروجة هيتمزع وتبقى تريند فضيحة! إلحق كرامتك وروح لـ IK اطلب بنطلون وأوت فيت يستحمل الحركة والشياكة.",
+        "الكم طويل لدرجة إنك ممكن تمسح بيه زجاج العربيات وأنت ماشي في الإشارة. شمر عن ساعد الجد وادخل IK هات هدوم متفصلة صح ومظبوطة.",
+        "إنت لابس بنطلون ساقط والتيشرت قصير؟ المنظر ده محتاج توبة نصوحة وإعادة ضبط مصنع. ادخل موقع IK واستر كاريزمتك بأوت فيت محترم.",
+        "التيشرت ده من كتر ما قعد عندك وعاصر أجيال بقى شفاف وينفع ستارة! اطلب له الرحمة وادخل موقع IK هات كولكشن جديد يرفع الراس.",
+        "إنت لابس قميص مشجر وتحته تيشيرت مقلم وفي رجلك جزمة كلاسيك؟ إنت مجمع كل كوارث التنسيق البرمجي في طقم واحد! اتمخطر على IK ينضفوا الستايل ده.",
+        "السلسلة مع الحزام مع النظارة مع الطقم العجيب ده؟ إنت لابس محتويات درج الإكسسوارات كله ليه؟ البساطة شياكة، اتعلمها من براند IK.",
+        "عامل فيها فندام ولابس طقم شتوي وقت الحرارة العالية؟ إنت بتسيح يا فنان! اقلع الكارثة دي وادخل IK هات حتة صيفي قطن مريحة تلم الليلة.",
+        "لابس بدلة كاملة وجزمة رياضية فاقعة مش لايقة خالص؟ المكس ده محتاج محاكمة عاجلة. اعدل ستايلك وادخل IK شوف التنسيق والأوت فيت الصح.",
+        "الستايل ده محتاج إعادة ضبط مصنع فورية. الطقم مفيهوش غلطة.. هو كله على بعضه غلطة تسويقية وبصرية! اطلع جري على IK وابدأ من جديد.",
+        "لابس تيشيرت مكتوب عليه جملة إنجليزي غلط ومترجمة حرفياً من جوجل؟ بلاش فضايح في الشارع وروح لـ IK هات لبس شيك ومفهوش غلطة.",
+        "الجاكيت ده منفوخ زيادة عن اللزوم كأنك لابس عوامة وسيرفر ونازل شاطئ النخيل! ارفع العوامة دي وادخل IK هات جاكيت وأوت فيت سليم وشيك.",
+        "إنت لابس جينز مطرز بلميع مع تيشيرت زحمة؟ إحنا مش في نايت كلوب قديم يا فنان! الشياكة هدوء وفخامة سادة، ادخل IK واعرف يعني إيه روقان.",
+        "لابس تيشيرت أبيض وبنطلون أسود بقالك 5 سنين؟ إنت مش شخصية كرتونية هتنزل بنفس الأوت فيت كل حلقة! جدد حياتك وادخل IK شوف الألوان الفخمة.",
+        "طقمك ملوش أي ملامح كاريزماتية، تحسه طقم مغسول مع لبس تاني طبع عليه وبقى باهت. بلاش بخل على شياكتك، واطلع على IK هات قطعة نضيفة.",
+        "الأوت فيت ده مجمع أحزان البشرية كلها في الألوان والقصة. ليه كئيب كدا يا فنان؟ روح على موقع IK بهج دنيتك بحتة تفتح النفس وتظبط الوش.",
+        "من الآخر.. الأوت فيت ده محتاج حكم ساحة يلغيه بداعي التسلل البصري! فكك من العقد دي، واطلع جري على موقع IK قفل اللعبة واشتري من هناك!"
+    ];
+
+    function previewImage(event) {
+        const reader = new FileReader();
+        reader.onload = function(){
+            const output = document.getElementById('preview');
+            const shareImg = document.getElementById('shareImg');
+            
+            output.src = reader.result;
+            shareImg.src = reader.result;
+            
+            output.style.display = 'block';
+            document.getElementById('uploadText').style.display = 'none';
+            document.getElementById('uploadIcon').style.display = 'none';
+        }
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function analyzeOutfit() {
+        const fileInput = document.getElementById('fileInput');
+        if(!fileInput.files[0]) {
+            alert('ارفع صورتك بالأوت فيت الأول يا فنان عشان نعرف نقصف الجبهة صح! 😉');
+            return;
+        }
+
+        const resultCardWrapper = document.getElementById('resultCardWrapper');
+        const resultText = document.getElementById('resultText');
+        
+        resultCardWrapper.style.display = 'block';
+        resultText.innerHTML = 'چاري فحص الطقم والبحث عن الكاريزمة المفقودة... ⏳';
+
+        setTimeout(() => {
+            const randomIndex = Math.floor(Math.random() * outfitRoasts.length);
+            const selectedRoast = outfitRoasts[randomIndex];
+
+            const highLightedRoast = selectedRoast.replace(/IK/g, '<span style="color: var(--accent-color); font-weight:900;">IK</span>');
+            
+            resultText.innerHTML = highLightedRoast;
+        }, 1200);
+    }
+
+    function downloadCard() {
+        const captureArea = document.getElementById('captureCard');
+        
+        html2canvas(captureArea, {
+            backgroundColor: '#141414',
+            scale: 2
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'IK-Outfit-Roast.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    }
+</script>
+
+</body>
+</html>
